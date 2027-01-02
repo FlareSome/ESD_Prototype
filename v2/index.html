@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Mid-Month Check-In V2 (prototype)</title>
+    <meta
+      name="claude:search"
+      content="A clickable prototype of Mid-Month Check-In, a phone page where a person enters their electricity meter readings and typical AC and geyser hours to see units so far, a projected month-end total, an estimated appliance split and a tariff-slab warning. Uses sample data only. Also known as an electricity bill estimator or meter reading check."
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Reusable icons (referenced with <use>) -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="i-logo" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 12l4.2-5" />
+          <circle cx="12" cy="12" r="1.2" fill="currentColor" />
+        </symbol>
+        <symbol id="i-home" viewBox="0 0 24 24">
+          <path d="M3 11l9-8 9 8M5.5 9.5V20h13V9.5M10 20v-6h4v6" />
+        </symbol>
+        <symbol id="i-pg" viewBox="0 0 24 24">
+          <rect x="5" y="3" width="14" height="18" rx="1.5" />
+          <path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2M11 21v-3h2v3" />
+        </symbol>
+        <symbol id="i-ac" viewBox="0 0 24 24">
+          <path
+            d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9 4.5l3 2 3-2M9 19.5l3-2 3 2"
+          />
+        </symbol>
+        <symbol id="i-geyser" viewBox="0 0 24 24">
+          <path d="M12 3c3.5 4.2 6 7 6 10a6 6 0 0 1-12 0c0-3 2.5-5.8 6-10z" />
+        </symbol>
+        <symbol id="i-fridge" viewBox="0 0 24 24">
+          <rect x="6" y="2.5" width="12" height="19" rx="2" />
+          <path d="M6 10h12M9 6v1.5M9 13v3" />
+        </symbol>
+        <symbol id="i-other" viewBox="0 0 24 24">
+          <path d="M13 2L5 14h6l-1 8 8-12h-6l1-8z" />
+        </symbol>
+        <symbol id="i-arrow" viewBox="0 0 24 24">
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <div class="wrap">
+      <div class="phone" id="phone">
+        <header class="bar">
+          <div class="brand">
+            <svg class="ic logo" aria-hidden="true"><use href="#i-logo" /></svg>
+            <div>
+              <b>Mid-Month Check-In</b><small>Version 2, sample data</small>
+            </div>
+          </div>
+          <button type="button" id="reset" aria-label="Restart the demo">
+            Restart demo
+          </button>
+        </header>
+
+        <ol class="steps" id="steps" aria-label="Progress">
+          <li class="cur"><span>1</span><em>Start</em></li>
+          <li><span>2</span><em>Readings</em></li>
+          <li><span>3</span><em>Habits</em></li>
+          <li><span>4</span><em>Result</em></li>
+          <li><span>5</span><em>Act</em></li>
+        </ol>
+
+        <!-- 1 START -->
+        <section class="screen active" id="s1" aria-labelledby="t1">
+          <h1 id="t1">Which appliance is driving this month’s bill?</h1>
+          <p class="lead">
+            Find out in about a minute, while there is still time to change one
+            habit.
+          </p>
+          <div class="tagrow">
+            <span class="tag">No login</span
+            ><span class="tag">About a minute</span
+            ><span class="tag">No name or consumer ID</span>
+          </div>
+
+          <p class="eyebrow" id="rolelabel">I live in a</p>
+          <div role="radiogroup" aria-labelledby="rolelabel" class="rolegroup">
+            <label class="role"
+              ><input type="radio" name="role" value="family" checked />
+              <svg class="ic" aria-hidden="true"><use href="#i-home" /></svg>
+              <span
+                ><b>Family flat</b><small>One whole-home meter</small></span
+              ></label
+            >
+            <label class="role"
+              ><input type="radio" name="role" value="pg" />
+              <svg class="ic" aria-hidden="true"><use href="#i-pg" /></svg>
+              <span
+                ><b>Shared PG</b><small>Landlord’s sub-meter</small></span
+              ></label
+            >
+          </div>
+          <button class="btn primary" id="start" type="button">
+            Start
+            <svg class="ic" aria-hidden="true"><use href="#i-arrow" /></svg>
+          </button>
+          <p class="note">
+            The tariff and appliance figures in this prototype are examples, not
+            a real bill.
+          </p>
+        </section>
+
+        <!-- 2 READINGS -->
+        <section class="screen" id="s2" aria-labelledby="t2">
+          <h2 id="t2">Meter readings</h2>
+          <p class="lead small">
+            Two readings tell us how much you have used so far.
+          </p>
+          <div class="card">
+            <label for="startR">Start-of-cycle reading</label>
+            <p class="hint">
+              From your last bill, or the landlord’s photo on the 1st. Asked
+              once.
+            </p>
+            <details class="billhint">
+              <summary>Where is this on my bill?</summary>
+              <div class="bill"><span>SAMPLE ELECTRICITY BILL</span>
+                <span>Previous date: 01/12</span>
+                <mark>Previous reading: 03914</mark>
+                <span>Bills differ: look for “previous” or “last reading”.</span>
+              </div>
+            </details>
+            <input
+              id="startR"
+              type="number"
+              inputmode="numeric"
+              placeholder="e.g. 03914"
+              autocomplete="off"
+            />
+            <label for="todayR">Today’s meter reading</label>
+            <p class="hint">Type the digits you see on the meter.</p>
+            <input
+              id="todayR"
+              type="number"
+              inputmode="numeric"
+              placeholder="e.g. 04128"
+              autocomplete="off"
+            />
+            <label for="dayN">Days since your last bill</label>
+            <p class="hint">Example: bill on the 1st, today is the 16th = <b>15 days</b>.</p>
+            <input
+              id="dayN"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              max="30"
+              placeholder="e.g. 15"
+              autocomplete="off"
+            />
+          </div>
+          <div class="row">
+            <button class="btn ghost" id="sample" type="button">
+              Use sample readings
+            </button>
+            <button class="btn ghost" id="photoBtn" type="button">
+              Attach meter photo (reference only)
+            </button>
+          </div>
+          <p class="hint">The photo is not read for you. Enter the digits in the boxes above.</p>
+          <div id="photoPanel" class="panel hide">
+            <div class="photo">Photo of the meter (simulated)</div>
+            <p>
+              The photo stays on this phone so you can compare the digits.
+              Please type what you see.
+            </p>
+          </div>
+          
+          <div id="err2" class="panel err hide" role="alert"></div>
+          <button class="btn primary" id="to3" type="button">
+            Continue
+            <svg class="ic" aria-hidden="true"><use href="#i-arrow" /></svg>
+          </button>
+        </section>
+
+        <!-- 3 HABITS -->
+        <section class="screen" id="s3" aria-labelledby="t3">
+          <h2 id="t3">Typical daily habits</h2>
+          <p class="lead small">
+            Tap the closest answer. A rough guess is fine.
+          </p>
+
+          <div class="card">
+            <p class="cardtitle" id="acL">
+              <svg class="ic" aria-hidden="true"><use href="#i-ac" /></svg> Air
+              conditioner <small>hours a day</small>
+            </p>
+            <div class="chips" role="group" aria-labelledby="acL" data-key="ac">
+              <button
+                class="chip"
+                type="button"
+                data-v="0"
+                aria-pressed="false"
+              >
+                Not used
+              </button>
+              <button
+                class="chip"
+                type="button"
+                data-v="4"
+                aria-pressed="false"
+              >
+                4 h
+              </button>
+              <button
+                class="chip"
+                type="button"
+                data-v="8"
+                aria-pressed="false"
+              >
+                All night (8 h)
+              </button>
+              <button
+                class="chip"
+                type="button"
+                data-v="12"
+                aria-pressed="false"
+              >
+                12 h
+              </button>
+            </div>
+          </div>
+          <div class="card">
+            <p class="cardtitle" id="gyL">
+              <svg class="ic" aria-hidden="true"><use href="#i-geyser" /></svg>
+              Geyser <small>minutes a day</small>
+            </p>
+            <div class="chips" role="group" aria-labelledby="gyL" data-key="gy">
+              <button
+                class="chip"
+                type="button"
+                data-v="0"
+                aria-pressed="false"
+              >
+                Not used
+              </button>
+              <button
+                class="chip"
+                type="button"
+                data-v="15"
+                aria-pressed="false"
+              >
+                15 min
+              </button>
+              <button
+                class="chip"
+                type="button"
+                data-v="30"
+                aria-pressed="false"
+              >
+                30 min
+              </button>
+              <button
+                class="chip"
+                type="button"
+                data-v="60"
+                aria-pressed="false"
+              >
+                60 min
+              </button>
+            </div>
+          </div>
+          <div class="card">
+            <p class="cardtitle">
+              <svg class="ic" aria-hidden="true"><use href="#i-fridge" /></svg>
+              Fridge
+            </p>
+            <div class="chips">
+              <span class="chip fixed">On all day (24 h)</span>
+            </div>
+          </div>
+          <div id="pgQ" class="card hide">
+            <p class="cardtitle" id="pgL">
+              <svg class="ic" aria-hidden="true"><use href="#i-pg" /></svg> Does
+              this meter cover other things, like a corridor light?
+            </p>
+            <div
+              class="chips"
+              role="group"
+              aria-labelledby="pgL"
+              data-key="other"
+            >
+              <button
+                class="chip"
+                type="button"
+                data-v="yes"
+                aria-pressed="false"
+              >
+                Yes
+              </button>
+              <button
+                class="chip"
+                type="button"
+                data-v="no"
+                aria-pressed="false"
+              >
+                No
+              </button>
+              <button
+                class="chip"
+                type="button"
+                data-v="unsure"
+                aria-pressed="false"
+              >
+                Not sure
+              </button>
+            </div>
+          </div>
+          <button class="btn ghost" id="dontKnow" type="button">
+            I don’t know the hours
+          </button>
+          <div id="err3" class="panel hide" role="status"></div>
+          <button class="btn primary" id="check" type="button">
+            CHECK
+            <svg class="ic" aria-hidden="true"><use href="#i-arrow" /></svg>
+          </button>
+        </section>
+
+        <!-- 4 RESULT -->
+        <section class="screen" id="s4" aria-labelledby="t4">
+          <h2 id="t4">Your check-in</h2>
+          <div class="stats">
+            <div class="stat">
+              <strong id="uSoFar">0</strong
+              ><span>units so far (day <span id="dShow">15</span>)</span>
+            </div>
+            <div class="stat hi">
+              <strong id="uProj">0</strong><span>projected month end</span>
+            </div>
+          </div>
+          <div class="card slab" id="slab">
+            <h3 id="slabT"></h3>
+            <p id="slabB"></p>
+            <div class="gauge" aria-hidden="true">
+              <div class="track4">
+                <i class="g1"></i><i class="g2"></i><i class="g3"></i
+                ><i class="g4"></i>
+              </div>
+              <div class="mk now" id="mkNow"><b>so far</b><i></i></div>
+              <div class="mk proj" id="mkProj"><b>month end</b><i></i></div>
+              <div class="ticks">
+                <span style="left: 20%">100</span
+                ><span style="left: 60%">300</span
+                ><span style="left: 80%">400</span>
+              </div>
+            </div>
+          </div>
+          <div id="rateCard" class="card hide">
+            <label for="rate">Your landlord’s rate (₹ per unit)</label>
+            <input id="rate" type="number" inputmode="decimal" min="0" placeholder="e.g. 9" />
+            <p id="cost" class="costline" role="status">Enter the rate to estimate the cost.</p>
+          </div>
+          <div class="card">
+            <div class="estbanner">ESTIMATED from your hours. The meter does not measure each appliance.</div>
+            <details class="how"><summary>How is this calculated?</summary>
+              <p>Your readings give the total units. AC and geyser shares come from the hours you chose and typical power ratings. “Other” is what is left over.</p>
+            </details>
+            <b>Likely split, units a day</b>
+            <div class="split" id="split"></div>
+            <p class="note" id="splitNote"></p>
+          </div>
+          <button class="btn primary" id="to5" type="button">
+            Pick one change
+            <svg class="ic" aria-hidden="true"><use href="#i-arrow" /></svg>
+          </button>
+        </section>
+
+        <!-- 5 ACT -->
+        <section class="screen" id="s5" aria-labelledby="t5">
+          <h2 id="t5">This week’s one change</h2>
+          <p class="lead small">
+            Choose one habit to try. We will compare your pace at the re-check.
+          </p>
+          <div id="opts">
+            <label class="opt"
+              ><input
+                type="radio"
+                name="chg"
+                value="Geyser off right after use"
+                checked
+              /><span>Geyser off right after use</span></label
+            >
+            <label class="opt"
+              ><input
+                type="radio"
+                name="chg"
+                value="AC setting a little higher"
+              /><span>AC setting a little higher</span></label
+            >
+            <label class="opt"
+              ><input
+                type="radio"
+                name="chg"
+                value="Switch off standby at night"
+              /><span>Switch off standby at night</span></label
+            >
+          </div>
+          <p class="eyebrow" id="reL">Re-check on day</p>
+          <div class="chips" role="group" aria-labelledby="reL" data-key="re">
+            <button class="chip" type="button" data-v="20" aria-pressed="false">
+              20
+            </button>
+            <button class="chip" type="button" data-v="22" aria-pressed="true">
+              22
+            </button>
+            <button class="chip" type="button" data-v="25" aria-pressed="false">
+              25
+            </button>
+          </div>
+          <button class="btn primary" id="save" type="button">
+            Save re-check
+          </button>
+          <div id="saved" class="hide">
+            <div class="panel ok" role="status">
+              <b class="t" id="savedT"></b><span id="savedB"></span>
+            </div>
+            <div class="card">
+              <label for="actual">Month end: units on your actual bill</label>
+              <p class="hint">Optional. Shows how close the estimate was.</p>
+              <input
+                id="actual"
+                type="number"
+                inputmode="numeric"
+                placeholder="e.g. 440"
+                autocomplete="off"
+              />
+              <button class="btn ghost" id="compare" type="button">
+                Compare with my estimate
+              </button>
+              <div id="cmp" class="panel hide" role="status"></div>
+            </div>
+          </div>
+        </section>
+
+        <p class="foot">
+          Prototype for a design-thinking assignment. Sample data only; nothing
+          is saved or sent.
+        </p>
+      </div>
+    </div>
+    <script src="script.js"></script>
+  </body>
+</html>
